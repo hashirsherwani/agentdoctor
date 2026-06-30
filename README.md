@@ -94,28 +94,6 @@ This is the core value: AgentDoctor helps reviewers quickly separate ordinary AI
 
 ---
 
-## Install
-
-### From source
-
-```bash
-git clone <your-agentdoctor-repo-url>
-cd agentdoctor
-python -m venv .venv
-source .venv/bin/activate  # Windows: .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-agentdoctor --help
-```
-
-### After PyPI release
-
-```bash
-pip install agentdoctor
-agentdoctor --help
-```
-
----
-
 ## 5-Minute Quickstart
 
 Run this inside any repo you want to make agent-ready:
