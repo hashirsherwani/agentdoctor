@@ -1,0 +1,45 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# Packaging and build outputs
+build/
+dist/
+*.egg-info/
+*.whl
+*.tar.gz
+
+# Tooling and editor noise
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# AgentDoctor local artifacts
+.agents/
+.agentdoctor/runs/
+.agentdoctor/manual/
+.agentdoctor/reports/
+.agentdoctor/optimization/
+.agentdoctor/tmp/
+
+# Local generated release/build-pack artifacts
+agentdoctor_codex_build_pack/
+agentdoctor_codex_build_pack.zip
+codex_prompts/

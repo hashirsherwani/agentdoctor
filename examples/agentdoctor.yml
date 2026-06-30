@@ -1,0 +1,50 @@
+version: 1
+
+repo:
+  name: auto
+  primary_language: auto
+  package_manager: auto
+
+commands:
+  install:
+    - "pip install -e '.[dev]'"
+  test:
+    - "pytest"
+  lint:
+    - "ruff check ."
+  typecheck:
+    - "mypy src"
+
+risk:
+  generated_paths:
+    - "generated/**"
+    - "**/*_pb2.py"
+    - "**/*.generated.*"
+  public_api_paths:
+    - "src/**/__init__.py"
+    - "src/**/api.py"
+    - "src/index.ts"
+    - "packages/*/src/index.ts"
+  dangerous_paths:
+    - ".github/workflows/**"
+    - "**/auth/**"
+    - "**/security/**"
+    - "**/payment/**"
+    - "**/billing/**"
+    - "**/migrations/**"
+    - "infra/**"
+  require_tests_for:
+    - "src/**"
+  fail_on: never
+
+eval:
+  tasks_dir: ".agentdoctor/tasks"
+  hidden_tests_dir: ".agentdoctor/hidden"
+  timeout_seconds: 900
+  max_files_touched: 8
+
+optimizer:
+  train_split: 0.7
+  max_instruction_bytes: 24000
+  min_improvement_abs: 0.05
+  reject_if_patch_bloat_worsens: true

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentDoctorScanReport",
+  "type": "object",
+  "required": [
+    "root",
+    "languages",
+    "readiness_score",
+    "findings"
+  ],
+  "properties": {
+    "root": {
+      "type": "string"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "package_managers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "frameworks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "test_commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lint_commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "docs_commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "benchmark_commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "typecheck_commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ci_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "generated_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "public_api_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dangerous_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "existing_instruction_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "readiness_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": true
+}

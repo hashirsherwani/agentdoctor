@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentDoctorConfig",
+  "type": "object",
+  "required": [
+    "version"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "repo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "primary_language": {
+          "type": "string"
+        },
+        "package_manager": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "commands": {
+      "type": "object",
+      "properties": {
+        "install": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "test": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "docs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "benchmark": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lint": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "typecheck": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "risk": {
+      "type": "object",
+      "properties": {
+        "generated_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "public_api_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dangerous_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "require_tests_for": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fail_on": {
+          "type": "string",
+          "enum": [
+            "never",
+            "high",
+            "critical"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "eval": {
+      "type": "object",
+      "properties": {
+        "tasks_dir": {
+          "type": "string"
+        },
+        "hidden_tests_dir": {
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_files_touched": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "optimizer": {
+      "type": "object",
+      "properties": {
+        "train_split": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max_instruction_bytes": {
+          "type": "integer",
+          "minimum": 1000
+        },
+        "min_improvement_abs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reject_if_patch_bloat_worsens": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

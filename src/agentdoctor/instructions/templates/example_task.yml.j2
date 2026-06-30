@@ -1,0 +1,31 @@
+id: example_task
+title: Improve a small behavior with tests
+prompt: |
+  Make a focused change in {{ project_name }} and add or update the narrowest relevant tests.
+type: bugfix
+difficulty: easy
+split: train
+visible_tests:
+{% for command in test_commands %}
+  - "{{ command }}"
+{% else %}
+  - "python -m pytest"
+{% endfor %}
+hidden_tests: []
+expected_files: []
+allowed_files: []
+forbidden_files:
+  - "generated/**"
+  - "dist/**"
+  - "build/**"
+risk_expectations:
+  max_files_touched: 8
+  max_risk_score: 60
+  require_tests: true
+  public_api_change_allowed: false
+success:
+  visible_tests_pass: true
+  hidden_tests_pass: true
+  risk_below: 60
+  forbidden_files_untouched: true
+  expected_files_touched: true

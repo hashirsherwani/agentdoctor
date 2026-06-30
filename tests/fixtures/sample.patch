@@ -1,0 +1,16 @@
+diff --git a/src/agentdoctor/api.py b/src/agentdoctor/api.py
+new file mode 100644
+index 0000000..c0ffee0
+--- /dev/null
++++ b/src/agentdoctor/api.py
+@@ -0,0 +1,2 @@
++def public_helper(value: str) -> str:
++    return value.strip()
+diff --git a/generated/client.py b/generated/client.py
+new file mode 100644
+index 0000000..c0ffee1
+--- /dev/null
++++ b/generated/client.py
+@@ -0,0 +1,2 @@
++def generated_client() -> str:
++    return "generated"

@@ -1,0 +1,68 @@
+version: 1
+repo:
+  name: "{{ project_name }}"
+  primary_language: "{{ languages[0] if languages else 'generic' }}"
+  package_manager: "{{ package_managers[0] if package_managers else 'auto' }}"
+commands:
+  install:
+{% for command in install_commands %}
+    - "{{ command }}"
+{% else %}
+    []
+{% endfor %}
+  test:
+{% for command in test_commands %}
+    - "{{ command }}"
+{% else %}
+    []
+{% endfor %}
+  docs:
+{% for command in docs_commands %}
+    - "{{ command }}"
+{% else %}
+    []
+{% endfor %}
+  benchmark:
+{% for command in benchmark_commands %}
+    - "{{ command }}"
+{% else %}
+    []
+{% endfor %}
+  lint:
+{% for command in lint_commands %}
+    - "{{ command }}"
+{% else %}
+    []
+{% endfor %}
+  typecheck:
+{% for command in typecheck_commands %}
+    - "{{ command }}"
+{% else %}
+    []
+{% endfor %}
+risk:
+  generated_paths:
+{% for path in generated_paths %}
+    - "{{ path }}"
+{% endfor %}
+  public_api_paths:
+{% for path in public_api_paths %}
+    - "{{ path }}"
+{% endfor %}
+  dangerous_paths:
+{% for path in dangerous_paths %}
+    - "{{ path }}"
+{% endfor %}
+  require_tests_for:
+    - "src/**"
+  fail_on: "never"
+eval:
+  tasks_dir: ".agentdoctor/tasks"
+  hidden_tests_dir: ".agentdoctor/hidden"
+  timeout_seconds: 900
+  max_files_touched: 8
+optimizer:
+  train_split: 0.7
+  max_instruction_bytes: 24000
+  min_improvement_abs: 0.05
+  reject_if_patch_bloat_worsens: true

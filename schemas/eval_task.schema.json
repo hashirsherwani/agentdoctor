@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentDoctorEvalTask",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "prompt",
+    "type",
+    "difficulty",
+    "visible_tests",
+    "success"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_\\-]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "bugfix",
+        "feature",
+        "refactor",
+        "test-addition",
+        "docs-code-sync",
+        "performance",
+        "security-hardening",
+        "dependency-upgrade"
+      ]
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ]
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "train",
+        "holdout",
+        "all"
+      ]
+    },
+    "visible_tests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hidden_tests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "forbidden_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "risk_expectations": {
+      "type": "object",
+      "properties": {
+        "max_files_touched": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_risk_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "require_tests": {
+          "type": "boolean"
+        },
+        "public_api_change_allowed": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "success": {
+      "type": "object",
+      "required": [
+        "visible_tests_pass"
+      ],
+      "properties": {
+        "visible_tests_pass": {
+          "type": "boolean"
+        },
+        "hidden_tests_pass": {
+          "type": "boolean"
+        },
+        "risk_below": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "forbidden_files_untouched": {
+          "type": "boolean"
+        },
+        "expected_files_touched": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

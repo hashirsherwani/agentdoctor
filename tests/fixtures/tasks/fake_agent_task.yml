@@ -1,0 +1,17 @@
+id: fake_agent_task
+title: Fake agent marker task
+prompt: Write the AgentDoctor fake marker file.
+type: bugfix
+difficulty: easy
+visible_tests:
+  - python -c "from pathlib import Path; assert Path('.agentdoctor_fake_result.txt').exists()"
+hidden_tests: []
+expected_files:
+  - .agentdoctor_fake_result.txt
+risk_expectations:
+  max_risk_score: 80
+  require_tests: false
+success:
+  visible_tests_pass: true
+  hidden_tests_pass: true
+  risk_below: 80

@@ -1,0 +1,111 @@
+# {{ project_name }} Agent Instructions
+
+## Project Overview
+
+{{ project_overview }}
+
+Read this file before making changes. Keep work local-first, deterministic, and focused on the requested task.
+
+## Setup Commands
+
+{% if install_commands %}
+{% for command in install_commands %}
+- `{{ command }}`
+{% endfor %}
+{% else %}
+- No install command was detected. Inspect package metadata before adding dependencies.
+{% endif %}
+
+## Test, Lint, And Typecheck Commands
+
+{% if test_commands %}
+Tests:
+{% for command in test_commands %}
+- `{{ command }}`
+{% endfor %}
+{% else %}
+Tests:
+- No test command was detected; identify the narrowest relevant test before changing behavior.
+{% endif %}
+
+{% if lint_commands %}
+Lint:
+{% for command in lint_commands %}
+- `{{ command }}`
+{% endfor %}
+{% endif %}
+
+{% if typecheck_commands %}
+Typecheck:
+{% for command in typecheck_commands %}
+- `{{ command }}`
+{% endfor %}
+{% endif %}
+
+{% if docs_commands %}
+Docs:
+{% for command in docs_commands %}
+- `{{ command }}`
+{% endfor %}
+{% endif %}
+
+{% if benchmark_commands %}
+Optional benchmark/performance checks:
+{% for command in benchmark_commands %}
+- `{{ command }}`
+{% endfor %}
+{% endif %}
+
+## Architecture Map
+
+{% for item in architecture_map %}
+- {{ item }}
+{% endfor %}
+
+## Generated-File Policy
+
+Do not edit generated artifacts directly. Change the owning source schema, template, or build input instead, then regenerate.
+
+{% for path in generated_paths %}
+- `{{ path }}`
+{% endfor %}
+
+## Public API Policy
+
+Treat these paths as public interfaces. Public API changes need explicit task intent plus tests and docs or release notes when applicable.
+
+{% for path in public_api_paths %}
+- `{{ path }}`
+{% endfor %}
+
+## Risky Areas
+
+Touch these areas carefully and call them out in your final response.
+
+{% for path in dangerous_paths %}
+- `{{ path }}`
+{% endfor %}
+
+## Development Workflow
+
+- Start by reading the relevant files and existing tests.
+- Prefer the smallest coherent patch that solves the request.
+- Follow existing style and helper APIs before adding new abstractions.
+- Do not reformat unrelated files.
+- Do not add dependencies unless the task clearly requires them.
+- Keep secrets, network calls, and local machine paths out of committed files.
+
+## Verification Checklist
+
+- Relevant tests were run, or the exact reason they were skipped is stated.
+- Lint/typecheck commands were run when relevant and available.
+- Generated files were not edited directly.
+- Public API and risky-path changes are explicitly mentioned.
+- The patch is focused and does not include unrelated cleanup.
+
+## AgentDoctor Review Guidance
+
+- Current readiness score: {{ readiness_score }}/100.
+- Source changes without tests should be considered risky.
+- Generated, public API, CI, migration, auth, billing, and infra changes deserve extra review.
+- Stable JSON output and human CLI output should remain deterministic.

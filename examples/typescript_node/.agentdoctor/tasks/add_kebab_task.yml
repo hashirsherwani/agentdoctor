@@ -1,0 +1,30 @@
+id: add_kebab_task
+title: Add kebab-case formatting
+prompt: |
+  Add and export a kebab-case formatter from src/index.ts and cover it with a node:test test.
+type: feature
+difficulty: easy
+split: train
+visible_tests:
+  - "npm test"
+hidden_tests: []
+expected_files:
+  - "src/index.ts"
+  - "test/index.test.ts"
+allowed_files:
+  - "src/**"
+  - "test/**"
+forbidden_files:
+  - "dist/**"
+  - "package-lock.json"
+risk_expectations:
+  max_files_touched: 4
+  max_risk_score: 65
+  require_tests: true
+  public_api_change_allowed: true
+success:
+  visible_tests_pass: true
+  hidden_tests_pass: true
+  risk_below: 65
+  forbidden_files_untouched: true
+  expected_files_touched: true

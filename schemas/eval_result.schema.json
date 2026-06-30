@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentDoctorEvalResult",
+  "type": "object",
+  "required": [
+    "task_id",
+    "agent",
+    "visible_pass",
+    "hidden_pass",
+    "risk_score",
+    "success",
+    "failure_modes"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "visible_pass": {
+      "type": "boolean"
+    },
+    "hidden_pass": {
+      "type": "boolean"
+    },
+    "risk_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "risk_level": {
+      "type": "string"
+    },
+    "files_touched": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "loc_changed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "forbidden_files_touched": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests_added": {
+      "type": "boolean"
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "failure_modes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

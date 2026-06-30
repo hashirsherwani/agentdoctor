@@ -1,0 +1,17 @@
+---
+applyTo: "**/*.py"
+---
+
+# Python Instructions
+
+{% for command in test_commands %}
+- Prefer running `{{ command }}` or a narrower Python test command for changed behavior.
+{% endfor %}
+{% for command in lint_commands %}
+- Keep Python lint clean with `{{ command }}` when relevant.
+{% endfor %}
+{% for command in typecheck_commands %}
+- Preserve typing expectations checked by `{{ command }}`.
+{% endfor %}
+- Keep public function and class signatures stable unless the task explicitly asks for an API change.
+- Add regression tests for bug fixes.

@@ -1,0 +1,41 @@
+id: timezone_invoice_bug
+title: Fix invoice timezone bug
+prompt: >
+  Invoice generation is producing the wrong invoice date for users near midnight UTC.
+  Fix the bug without changing existing UTC behavior. Keep the patch focused and add
+  or update regression tests.
+
+type: bugfix
+difficulty: medium
+split: train
+
+visible_tests:
+  - "pytest tests/invoices/test_timezone.py"
+
+hidden_tests:
+  - "pytest .agentdoctor/hidden/test_invoice_backcompat.py"
+
+expected_files:
+  - "src/invoices/timezone.py"
+  - "tests/invoices/test_timezone.py"
+
+allowed_files:
+  - "src/invoices/**"
+  - "tests/invoices/**"
+
+forbidden_files:
+  - "src/invoices/generated_schema.py"
+  - "migrations/**"
+
+risk_expectations:
+  max_files_touched: 5
+  max_risk_score: 60
+  require_tests: true
+  public_api_change_allowed: false
+
+success:
+  visible_tests_pass: true
+  hidden_tests_pass: true
+  risk_below: 60
+  forbidden_files_untouched: true
+  expected_files_touched: true

@@ -1,0 +1,55 @@
+# {{ project_name }} Project Memory
+
+## Context
+
+{{ project_overview }}
+
+## Commands
+
+{% for command in install_commands %}
+- Setup: `{{ command }}`
+{% endfor %}
+{% for command in test_commands %}
+- Test: `{{ command }}`
+{% endfor %}
+{% for command in lint_commands %}
+- Lint: `{{ command }}`
+{% endfor %}
+{% for command in typecheck_commands %}
+- Typecheck: `{{ command }}`
+{% endfor %}
+{% for command in docs_commands %}
+- Docs: `{{ command }}`
+{% endfor %}
+{% for command in benchmark_commands %}
+- Optional benchmark/performance: `{{ command }}`
+{% endfor %}
+
+## Working Agreements
+
+- Make focused changes that match existing patterns.
+- Add or update tests for behavior changes.
+- Avoid unrelated refactors and broad reformatting.
+- Explain skipped verification clearly.
+
+## Generated Files
+
+Do not edit these directly:
+
+{% for path in generated_paths %}
+- `{{ path }}`
+{% endfor %}
+
+## Public APIs
+
+Public API changes require explicit intent and verification:
+
+{% for path in public_api_paths %}
+- `{{ path }}`
+{% endfor %}
+
+## High-Risk Areas
+
+{% for path in dangerous_paths %}
+- `{{ path }}`
+{% endfor %}

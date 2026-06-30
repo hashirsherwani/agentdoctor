@@ -1,0 +1,17 @@
+---
+applyTo: "**/*.{ts,tsx,js,jsx}"
+---
+
+# TypeScript And JavaScript Instructions
+
+{% for command in test_commands %}
+- Prefer running `{{ command }}` or a narrower related test command after behavior changes.
+{% endfor %}
+{% for command in lint_commands %}
+- Keep lint clean with `{{ command }}` when relevant.
+{% endfor %}
+{% for command in typecheck_commands %}
+- Preserve type safety checked by `{{ command }}`.
+{% endfor %}
+- Avoid introducing `any` unless it is the least risky option and is explained.
+- Treat exported symbols and package entry points as public API.

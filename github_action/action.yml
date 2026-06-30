@@ -1,0 +1,156 @@
+name: AgentDoctor Risk
+
+description: Score pull request patch risk with AgentDoctor
+
+inputs:
+  diff-range:
+    description: Git diff range to score
+    required: false
+    default: "origin/${{ github.base_ref }}...HEAD"
+  fail-on:
+    description: "Risk threshold that fails the action: never, high, critical"
+    required: false
+    default: "never"
+  format:
+    description: "Report format to write: markdown, github, or json"
+    required: false
+    default: "github"
+  config-path:
+    description: Path to agentdoctor.yml
+    required: false
+    default: "agentdoctor.yml"
+  comment:
+    description: Create or update a pull request comment
+    required: false
+    default: "true"
+  output:
+    description: Output report path
+    required: false
+    default: "agentdoctor-risk.md"
+
+outputs:
+  score:
+    description: Numeric risk score
+    value: ${{ steps.summary.outputs.score }}
+  level:
+    description: Risk level
+    value: ${{ steps.summary.outputs.level }}
+  report-path:
+    description: Path to the requested report
+    value: ${{ inputs.output }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install AgentDoctor
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install agentdoctor
+
+    - name: Run AgentDoctor risk
+      id: run
+      shell: bash
+      run: |
+        set -euo pipefail
+        agentdoctor risk \
+          --diff "${{ inputs.diff-range }}" \
+          --format json \
+          --output "$RUNNER_TEMP/agentdoctor-risk.json" \
+          --config-path "${{ inputs.config-path }}" \
+          --fail-on never
+        agentdoctor risk \
+          --diff "${{ inputs.diff-range }}" \
+          --format "${{ inputs.format }}" \
+          --output "${{ inputs.output }}" \
+          --config-path "${{ inputs.config-path }}" \
+          --fail-on never
+        agentdoctor risk \
+          --diff "${{ inputs.diff-range }}" \
+          --format github \
+          --output "$RUNNER_TEMP/agentdoctor-comment.md" \
+          --config-path "${{ inputs.config-path }}" \
+          --fail-on never
+
+    - name: Summarize risk
+      id: summary
+      shell: bash
+      run: |
+        python - <<'PY'
+        import json
+        import os
+        from pathlib import Path
+
+        report = json.loads(Path(os.environ["RUNNER_TEMP"], "agentdoctor-risk.json").read_text())
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as handle:
+            handle.write(f"score={report['score']}\n")
+            handle.write(f"level={report['level']}\n")
+        with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as handle:
+            handle.write("## AgentDoctor risk\n\n")
+            handle.write(f"- Score: **{report['score']}/100**\n")
+            handle.write(f"- Level: **{report['level']}**\n")
+            handle.write(f"- Files changed: **{len(report.get('changed_files', []))}**\n")
+        PY
+
+    - name: Comment on pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const marker = '<!-- agentdoctor:risk-comment -->';
+          const body = fs.readFileSync(process.env.RUNNER_TEMP + '/agentdoctor-comment.md', 'utf8');
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo
+          });
+          const existing = comments.find(comment => comment.body && comment.body.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({
+              comment_id: existing.id,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
+          } else {
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
+          }
+
+    - name: Upload AgentDoctor report
+      uses: actions/upload-artifact@v4
+      with:
+        name: agentdoctor-risk
+        path: |
+          ${{ inputs.output }}
+          ${{ runner.temp }}/agentdoctor-risk.json
+
+    - name: Apply fail-on threshold
+      shell: bash
+      run: |
+        python - <<'PY'
+        import json
+        import os
+        import sys
+        from pathlib import Path
+
+        threshold = "${{ inputs.fail-on }}".lower()
+        report = json.loads(Path(os.environ["RUNNER_TEMP"], "agentdoctor-risk.json").read_text())
+        level = report["level"]
+        should_fail = (
+            threshold == "critical" and level == "critical"
+        ) or (
+            threshold == "high" and level in {"high", "critical"}
+        )
+        if threshold not in {"never", "high", "critical"}:
+            print("Unsupported fail-on threshold. Use never, high, or critical.", file=sys.stderr)
+            sys.exit(2)
+        if should_fail:
+            print(f"AgentDoctor risk level {level} reached fail-on threshold {threshold}.", file=sys.stderr)
+            sys.exit(1)
+        PY
