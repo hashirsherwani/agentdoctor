@@ -10,6 +10,12 @@ AgentDoctor is built around one practical question:
 
 > Can you trust this coding agent in this repo?
 
+```bash
+agentdoctor scan
+agentdoctor init --all
+agentdoctor risk --diff HEAD
+```
+
 ---
 
 ## Why AgentDoctor Exists
@@ -48,8 +54,8 @@ AgentDoctor provides eight core capabilities:
 7. **Reports** — renders Markdown, JSON, and static HTML reports for local review and sharing.
 8. **GitHub Action** — comments on pull requests with risk findings and optional blocking thresholds.
 
-Advanced builds may also expose an `optimize` command for improving `AGENTS.md` based on eval failures. Run `agentdoctor --help` to see which commands are available in your installed version.
-Please note optimizer is currently experimental.
+`agentdoctor optimize` is experimental. It proposes instruction changes from eval failures and only applies changes when evaluation evidence improves.
+
 ---
 
 ## Quick Example
@@ -91,6 +97,75 @@ Suggested Action:
 ```
 
 This is the core value: AgentDoctor helps reviewers quickly separate ordinary AI patches from patches that deserve careful attention.
+
+---
+
+## Dogfooded on a Real Open-Source Repo
+
+AgentDoctor was tested on `python-humanize/humanize`, a real Python package with tests, CI, docs, and package configuration.
+
+In local testing, AgentDoctor correctly classified:
+
+| Patch type | Result |
+|---|---|
+| Docs-only change | Low risk |
+| Test-only Codex patch | Low risk |
+| Source + tests patch | Low risk |
+| Source + `pyproject.toml` + CI change without tests | High risk |
+| Manual eval task with visible + hidden tests | Success |
+
+This validates the core workflow:
+
+```text
+scan -> init -> risk -> task checkout -> task grade
+```
+
+The optimizer is still experimental and should be treated as a research feature until you have reliable before/after eval evidence in your own repo.
+
+---
+
+## Install
+
+AgentDoctor is not on PyPI yet. Install directly from GitHub:
+
+```bash
+pip install "git+https://github.com/hashirsherwani/agentdoctor.git"
+agentdoctor --help
+```
+
+Or, if you prefer an isolated CLI install:
+
+```bash
+pipx install "git+https://github.com/hashirsherwani/agentdoctor.git"
+agentdoctor --help
+```
+
+For local development:
+
+```bash
+git clone https://github.com/hashirsherwani/agentdoctor.git
+cd agentdoctor
+python -m venv .venv
+```
+
+macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Then install in editable mode:
+
+```bash
+pip install -e ".[dev]"
+agentdoctor --help
+```
 
 ---
 
@@ -183,6 +258,12 @@ agentdoctor eval --agent command --agent-command "python tests/fixtures/fake_age
 
 agentdoctor report --html --output .agentdoctor/reports/dashboard.html
 agentdoctor doctor
+```
+
+If available in your installed version:
+
+```bash
+agentdoctor optimize --agent manual --split train
 ```
 
 See `docs/COMMANDS.md` for the full command guide.
@@ -400,7 +481,7 @@ success:
 
 AgentDoctor supports hidden tests for serious reliability evals.
 
-The agent receives the task prompt and visible tests. Hidden tests are used during grading.
+The agent receives the task prompt and visible tests. Hidden tests are used during grading. Hidden tests should check semantic correctness and repo invariants, not brittle formatting details.
 
 This helps catch cases where an agent:
 
@@ -492,7 +573,7 @@ It supports:
 
 ---
 
-## 8. AGENTS.md Optimization
+## 8. Experimental: AGENTS.md Optimization
 
 Some builds expose:
 
@@ -500,7 +581,9 @@ Some builds expose:
 agentdoctor optimize
 ```
 
-The optimizer uses eval failures to improve repo instructions.
+The optimizer is experimental.
+
+It uses eval failures to propose repo-instruction changes, then evaluates whether those changes improve outcomes before applying them.
 
 It can identify failure modes such as:
 
@@ -520,6 +603,14 @@ The goal is not to write a prettier `AGENTS.md`.
 The goal is to answer:
 
 > Did better repo instructions make the agent produce safer, smaller, more correct patches?
+
+Important:
+
+- Do not treat optimizer output as automatically correct.
+- Review proposed instruction changes before committing them.
+- Optimizer results depend heavily on task quality.
+- A good optimizer proof requires before/after improvement on held-out tasks.
+- If the optimizer rejects a candidate, that is often the correct safe behavior.
 
 If your installed build does not expose `agentdoctor optimize`, you can still use `scan`, `init`, `risk`, `task`, `eval`, and `report`.
 
@@ -690,7 +781,7 @@ agentdoctor risk --diff HEAD
 
 Then add GitHub Action comment-only mode.
 
-After that, create 3-5 repo-specific eval tasks.
+After that, create 3–5 repo-specific eval tasks.
 
 Only once the reports are useful should you use stricter PR blocking or optimizer-driven instruction updates.
 
